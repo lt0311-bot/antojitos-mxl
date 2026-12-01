@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env*.local
+.env
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel y configuracion local de Claude Code
+.vercel
+.claude/settings.local.json
+*.log

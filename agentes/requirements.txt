@@ -1,0 +1,4 @@
+crewai[google-genai]>=1.0
+pyyaml
+python-dotenv
+truststore

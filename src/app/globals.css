@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --color-sol: #fff7e6;
+  --color-tinta: #1c1917;
+  --color-chile: #b91c1c;
+  --color-chile-osc: #7f1d1d;
+  --color-maiz: #facc15;
+  --color-nopal: #166534;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-sol);
+  color: var(--color-tinta);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+  background: #fff;
+  border: 3px solid var(--color-chile);
+  border-radius: 9999px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+}
+.pin-num {
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+  background: var(--color-chile);
+  border-color: #fff;
+}
+.leaflet-container {
+  font-family: inherit;
+}

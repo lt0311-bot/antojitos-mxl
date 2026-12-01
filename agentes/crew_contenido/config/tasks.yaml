@@ -1,0 +1,49 @@
+# Cada tarea = descripción + resultado esperado. Las {llaves} se llenan con los
+# "inputs" que se pasan a crew.kickoff().
+
+organizar_notas:
+  description: >
+    Estas son notas de campo sobre puestos de comida en Mexicali:
+
+    ---
+    {notas}
+    ---
+
+    Extrae cada negocio. Reglas:
+    - "autorizado" es true SOLO si las notas dicen claramente que el dueño autorizó.
+    - "permiso_fotos" es true SOLO si las notas lo dicen claramente.
+    - Si un dato no está, déjalo vacío (null) y agrégalo a "datos_faltantes".
+    - Copia días, horas y precios EXACTAMENTE como dicen las notas. No los cambies ni los completes.
+      Si la hora es vaga (por ejemplo "en la mañana" sin número), deja el horario en null.
+    - Horario en formato 24 h "HH:MM-HH:MM" (8 pm a 2 am = "20:00-02:00").
+    - Si dos notas parecen ser el mismo negocio, inclúyelo una vez y menciónalo en "duplicados_posibles".
+    - Categorías válidas: asada, tortas, mariscos, hot-dogs, birria, tacos, elotes-y-snacks,
+      comida-china-mexicana, postres, otros.
+  expected_output: Lista estructurada de negocios con sus datos faltantes y posibles duplicados.
+
+curar_ruta:
+  description: >
+    Con los negocios organizados, diseña la "Ruta {tema}".
+    - Usa SOLO negocios con autorizado = true. Copia su nombre EXACTO.
+    - Ordena las paradas en un recorrido lógico (si hay coordenadas, por cercanía).
+    - Descripción de máximo 80 palabras, un tip local por parada.
+    - Usa los precios EXACTOS de las notas (si dice "3 x 100", escribe "3 x 100").
+    - No menciones en la descripción negocios que no estén en las paradas.
+    - Si faltan negocios para una buena ruta, anótalo en "pendientes_de_verificar".
+  expected_output: Una ruta con slug, nombre, descripción, horario ideal y paradas ordenadas.
+
+redactar_posts:
+  description: >
+    Escribe 3 posts para anunciar la ruta: uno para Facebook, uno para Instagram y un
+    guion corto para TikTok (máximo 30 segundos).
+    - Recuerda que la plataforma es gratis y que apoya a negocios locales.
+    - Cada post lleva "foto_sugerida": qué fotografiar (comida, puesto, letrero o menú). NUNCA personas.
+    - Cada post lleva "foto_negocio": el nombre EXACTO del negocio donde se toma esa foto. Solo puedes
+      elegir negocios con permiso_fotos = true. Si un negocio NO dio permiso, no sugieras fotos de él
+      ni de sus platillos.
+    - Escribe TODO en español. No inventes enlaces, páginas ni cuentas de redes sociales.
+    - Para invitar a ver la ruta escribe "link en el perfil" (todavía no hay enlace propio).
+    - Fiestalogía ({fiestalogia_url}) es OTRO sitio, para organizar fiestas y eventos. NO es la página
+      de la ruta. Solo UNO de los posts puede mencionarlo, en una oración aparte, por ejemplo:
+      "¿Organizas una fiesta? Échale un ojo a Fiestalogía".
+  expected_output: Tres posts, cada uno con red social, texto y hashtags.
