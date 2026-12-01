@@ -97,7 +97,7 @@ export const DEMO_NEGOCIOS: NegocioDetalle[] = [
   {
     ...base,
     id: 'demo-4',
-    slug: 'demo-tortas-do-a-lupe',
+    slug: 'demo-tortas-dona-lupe',
     nombre: 'Demo – Tortas Doña Lupe',
     descripcion: 'Negocio ficticio. Tortas ahogadas y de milanesa, aguas frescas del día.',
     lat: 32.6178,
