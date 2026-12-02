@@ -50,7 +50,13 @@ update public.perfiles set es_admin = true
  where id = (select id from auth.users where email = 'TU_CORREO@ejemplo.com');
 ```
 
-3. Debe decir `Success. 1 row affected`. Si dice 0 filas, el correo no coincide o aún no has iniciado sesión.
+3. Supabase siempre responde `Success. No rows returned`, aunque sí haya cambiado. Para confirmarlo corre:
+
+```sql
+select u.email, p.es_admin from auth.users u left join public.perfiles p on p.id = u.id;
+```
+
+   Debe salir tu correo con `es_admin = true`. Si sale `false`, el correo no coincide; si no sale nada, aún no has iniciado sesión.
 
 Nadie más puede darse permisos de admin: solo se hace así, por SQL.
 
