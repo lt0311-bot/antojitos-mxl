@@ -16,9 +16,9 @@ cambio al arquitecto; nadie lo cambia por su cuenta.
 | Variable | Dónde | Uso |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel + `.env.local` | URL del proyecto (`https://xxxx.supabase.co`) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel + `.env.local` | Llave pública anon (segura en el navegador gracias a RLS) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel + `.env.local` | Llave pública `sb_publishable_...` (segura en el navegador gracias a RLS). Se acepta el nombre viejo `NEXT_PUBLIC_SUPABASE_ANON_KEY`. |
 
-Nada más en el frontend. **Nunca** `SUPABASE_SERVICE_ROLE_KEY` en el frontend ni en Vercel.
+Nada más en el frontend. **Nunca** la llave secret (`sb_secret_...`, antes `service_role`) en el frontend ni en Vercel.
 La key de OpenRouteService solo la usa un script offline del backend (ver arquitectura §6), no la app.
 
 Cliente único (`src/lib/supabase.ts`):
@@ -27,7 +27,7 @@ Cliente único (`src/lib/supabase.ts`):
 import { createClient } from '@supabase/supabase-js';
 export const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
 );
 ```
 

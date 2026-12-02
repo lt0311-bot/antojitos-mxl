@@ -54,18 +54,25 @@ update public.perfiles set es_admin = true
 
 Nadie más puede darse permisos de admin: solo se hace así, por SQL.
 
-## 6. Copiar la URL y la anon key a `.env.local`
+## 6. Copiar la URL y la llave publishable a `.env.local`
 
-1. **Project Settings** (engrane) > **API** (o **API Keys**).
-2. Copia **Project URL** y la llave **anon / public**.
+1. **Project Settings** (engrane) > **API Keys**: copia la llave **publishable** (`sb_publishable_...`).
+   No uses las "Legacy API keys" (anon / service_role): Supabase las retira en 2027.
+2. La **Project URL** está en el botón **Connect** (arriba) o en **Project Settings** > **Data API**.
+   También sale de la barra del navegador: `supabase.com/dashboard/project/ABCD` → `https://ABCD.supabase.co`.
 3. En la raíz del proyecto de la app, crea el archivo `.env.local`:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...tu-anon-key...
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-4. **Nunca** pegues la llave `service_role` en la app, en Vercel ni en ningún archivo del repositorio.
+   > En Windows, el Bloc de notas lo guarda como `.env.local.txt` y entonces la app no lo lee.
+   > Al guardar elige "Todos los archivos" o renómbralo quitando el `.txt`.
+   > (La app también acepta el nombre viejo `NEXT_PUBLIC_SUPABASE_ANON_KEY`.)
+
+4. **Nunca** pegues la llave **secret** (`sb_secret_...`, antes `service_role`) en la app, en Vercel
+   ni en ningún archivo del repositorio: se salta toda la seguridad.
 5. En Vercel: **Settings** > **Environment Variables**, agrega las mismas dos variables.
 
 Para que el enlace mágico de inicio de sesión funcione: **Authentication** > **URL Configuration**, pon tu dirección (`http://localhost:3000` en desarrollo y la de Vercel en producción) en **Site URL** y en **Redirect URLs** agrega `http://localhost:3000/auth/listo` y la equivalente de producción.

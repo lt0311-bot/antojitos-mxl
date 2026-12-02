@@ -7,7 +7,11 @@ export const RADIO_CERCA_M = 3000; // "cerca de mí"
 export const ZONA_HORARIA = 'America/Tijuana';
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Llave pública de Supabase. La nueva se llama "publishable" (sb_publishable_...);
+// se acepta también el nombre viejo ANON_KEY. Nunca poner aquí la "secret".
+// (Next.js solo inyecta NEXT_PUBLIC_* si se escriben literal, por eso van los dos.)
+export const SUPABASE_ANON_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 /** true si faltan las variables de Supabase: la app usa datos ficticios locales. */
 export const MODO_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
