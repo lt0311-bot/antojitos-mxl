@@ -146,3 +146,47 @@ export interface ResenaNueva {
   texto?: string;
   autor_alias?: string;
 }
+
+// ---------- Admin (docs/contratos.md §2, "Tipos admin") ----------
+export interface Sugerencia extends SugerenciaNueva {
+  id: string;
+  user_id: string | null;
+  estado: EstadoSugerencia;
+  creado_en: string;
+}
+
+export interface FotoPendiente {
+  id: string;
+  negocio_id: string;
+  resena_id: string | null;
+  storage_path: string; // relativo a fotos-moderacion
+  creado_en: string;
+  negocio: { nombre: string; slug: string };
+}
+
+export interface ResenaPendiente extends Resena {
+  negocio_id: string;
+  estado: EstadoModeracion;
+  negocio: { nombre: string; slug: string };
+}
+
+/** Renglón resumido de D1 para la lista del panel (no trae horarios ni fotos). */
+export interface NegocioFila {
+  id: string;
+  slug: string;
+  nombre: string;
+  colonia: string | null;
+  estado: EstadoNegocio;
+  autorizado_por_dueno: boolean;
+  fecha_autorizacion: string | null;
+  nota_autorizacion: string | null;
+  creado_en: string;
+  categoria: Pick<Categoria, 'slug' | 'nombre' | 'emoji'>;
+}
+
+export interface ResumenAdmin {
+  resenas: number;
+  fotos: number;
+  sugerencias: number;
+  negociosPendientes: number;
+}
