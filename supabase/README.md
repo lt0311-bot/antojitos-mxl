@@ -7,6 +7,7 @@ Guía paso a paso, sin experiencia previa. Todo es gratis (plan Free).
 | Archivo | Para qué |
 |---|---|
 | `migrations/20261109120000_inicial.sql` | Crea tablas, seguridad (RLS), funciones, buckets de fotos y las 10 categorías |
+| `migrations/20261202120000_notas_privadas.sql` | Hace privada la nota de autorización del dueño (tabla `negocios_notas`, solo admin) |
 | `seed.sql` | 6 negocios de DEMOSTRACIÓN (ficticios) y la ruta "ruta-de-la-asada" |
 | `../data/negocios.plantilla.csv` | Plantilla para capturar negocios reales |
 | `../scripts/csv-a-sql.mjs` | Convierte `data/negocios.csv` en SQL para pegar en Supabase |
@@ -32,6 +33,12 @@ Guía paso a paso, sin experiencia previa. Todo es gratis (plan Free).
 2. Abre en tu computadora `supabase/migrations/20261109120000_inicial.sql`, copia **todo** el contenido y pégalo.
 3. Clic en **Run**. Debe decir `Success. No rows returned`.
 4. Córrela **una sola vez**. Si te equivocas y quieres empezar de cero, lo más fácil es crear un proyecto nuevo.
+
+### Migraciones posteriores
+
+Después de la inicial, pega cada una en orden, **una sola vez** cada una (SQL Editor > New query > pegar todo > **Run**):
+
+1. `migrations/20261202120000_notas_privadas.sql` — mueve la nota interna de autorización a una tabla que solo ve el admin (antes se podía leer públicamente). Si la corres dos veces marca error pero no cambia nada.
 
 ## 4. Pegar el seed (datos demo)
 

@@ -58,6 +58,7 @@ export default function Mapa({ puntos, linea, color = '#B91C1C', usuario, ajusta
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        crossOrigin=""
       />
       <Encuadre puntos={puntos} usuario={usuario} ajustar={ajustar} />
       {linea && linea.length > 1 && <Polyline positions={linea} pathOptions={{ color, weight: 5, opacity: 0.85 }} />}

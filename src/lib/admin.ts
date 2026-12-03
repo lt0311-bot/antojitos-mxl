@@ -137,7 +137,7 @@ export async function getNegociosAdmin(): Promise<NegocioFila[]> {
   const { data, error } = await sb()
     .from('negocios')
     .select(
-      'id, slug, nombre, colonia, estado, autorizado_por_dueno, fecha_autorizacion, nota_autorizacion, creado_en, categoria:categorias ( slug, nombre, emoji )',
+      'id, slug, nombre, colonia, estado, autorizado_por_dueno, fecha_autorizacion, creado_en, categoria:categorias ( slug, nombre, emoji ), notas:negocios_notas ( nota_autorizacion )',
     )
     .order('creado_en', { ascending: false });
   if (error) fallo(error);
@@ -149,15 +149,19 @@ export async function getNegociosAdmin(): Promise<NegocioFila[]> {
  * autorizó (la BD rechaza publicar sin autorización).
  */
 export async function publicarNegocio(n: NegocioFila, notaAutorizacion?: string): Promise<void> {
+  const cliente = sb();
+  const nota = notaAutorizacion?.trim().slice(0, 300);
+  if (!n.autorizado_por_dueno && nota) {
+    // La nota va primero (tabla privada negocios_notas): así no queda publicado sin registro de quién autorizó.
+    const { error } = await cliente
+      .from('negocios_notas')
+      .upsert({ negocio_id: n.id, nota_autorizacion: nota }, { onConflict: 'negocio_id' });
+    if (error) fallo(error);
+  }
   const cambios = n.autorizado_por_dueno
     ? { estado: 'publicado' as const }
-    : {
-        estado: 'publicado' as const,
-        autorizado_por_dueno: true,
-        fecha_autorizacion: ahora(),
-        nota_autorizacion: notaAutorizacion?.trim() || null,
-      };
-  const { error } = await sb().from('negocios').update(cambios).eq('id', n.id);
+    : { estado: 'publicado' as const, autorizado_por_dueno: true, fecha_autorizacion: ahora() };
+  const { error } = await cliente.from('negocios').update(cambios).eq('id', n.id);
   if (error) fallo(error);
 }
 

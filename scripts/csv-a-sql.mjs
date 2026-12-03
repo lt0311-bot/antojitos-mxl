@@ -7,14 +7,14 @@
 // Prueba con la plantilla:
 //   node scripts/csv-a-sql.mjs data/negocios.plantilla.csv data/negocios.plantilla.sql
 //
-// Columnas: nombre, categoria, lat, lng, colonia, horario, dias, precio_rango,
+// Columnas: nombre, categoria, lat, lng, colonia, referencia (opcional), horario, dias, precio_rango,
 //   whatsapp, facebook, acepta_tarjeta, permiso_fotos, notas, autorizado
 //   - horario: "HH:MM-HH:MM" (24 h); varios turnos separados por ";" -> "09:00-14:00;18:00-24:00".
 //              Si cierra <= abre cruza medianoche (20:00-02:00). "00:00" al cierre = 24:00.
 //   - dias: "lun,mar,mie,jue,vie,sab,dom", rangos "lun-vie" o "todos".
 //   - autorizado: si/no. Solo "si" deja el negocio publicado (autorizado_por_dueno = true);
 //                 cualquier otra cosa lo deja pendiente y NO se publica.
-//   - permiso_fotos y notas son informativas (notas va a nota_autorizacion, interno).
+//   - permiso_fotos y notas son informativas (notas va a la tabla privada negocios_notas).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -177,12 +177,20 @@ filas.slice(1).forEach((valores, idx) => {
   const lineas = [];
   lineas.push(`-- Fila ${n}: ${r.nombre.replace(/[\r\n]+/g, ' ')}`);
   lineas.push(
-    'insert into public.negocios (slug, nombre, categoria_id, lat, lng, colonia, rango_precio, whatsapp, facebook, acepta_tarjeta, estado, autorizado_por_dueno, fecha_autorizacion, nota_autorizacion)\n' +
-    `select ${esc(slug)}, ${esc(r.nombre.slice(0, 120))}, c.id, ${lat}, ${lng}, ${sqlTxt(r.colonia.slice(0, 80))}, ${precio ?? 'null'}, ${sqlTxt(wa)}, ${sqlTxt(fb)}, ${tarjeta === null ? 'null' : tarjeta}, ` +
-    `${autorizado ? "'publicado'" : "'pendiente'"}, ${autorizado}, ${autorizado ? 'now()' : 'null'}, ${sqlTxt(nota)}\n` +
+    'insert into public.negocios (slug, nombre, categoria_id, lat, lng, colonia, referencia, rango_precio, whatsapp, facebook, acepta_tarjeta, estado, autorizado_por_dueno, fecha_autorizacion)\n' +
+    `select ${esc(slug)}, ${esc(r.nombre.slice(0, 120))}, c.id, ${lat}, ${lng}, ${sqlTxt(r.colonia.slice(0, 80))}, ${sqlTxt((r.referencia ?? '').slice(0, 200))}, ${precio ?? 'null'}, ${sqlTxt(wa)}, ${sqlTxt(fb)}, ${tarjeta === null ? 'null' : tarjeta}, ` +
+    `${autorizado ? "'publicado'" : "'pendiente'"}, ${autorizado}, ${autorizado ? 'now()' : 'null'}\n` +
     `from public.categorias c where c.slug = ${esc(catSlug)}\n` +
     'on conflict (slug) do nothing;'
   );
+  if (nota.trim()) {
+    // Nota interna (quién/cómo autorizó): tabla privada, solo admin la lee.
+    lineas.push(
+      'insert into public.negocios_notas (negocio_id, nota_autorizacion)\n' +
+      `select n.id, ${esc(nota.trim())} from public.negocios n where n.slug = ${esc(slug)}\n` +
+      'on conflict (negocio_id) do nothing;'
+    );
+  }
   if (turnos.length > 0 && dias.length > 0) {
     const valores = dias.flatMap((d) => turnos.map(([a, c]) => `(${d}, '${a}', '${c}')`)).join(', ');
     lineas.push(

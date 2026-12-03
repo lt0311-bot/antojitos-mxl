@@ -1,5 +1,7 @@
 -- =============================================================================
--- Antojitos MXL — Esquema MVP v0.1 (migración inicial 0001)
+-- Antojitos MXL — Esquema MVP v0.1 (estado final acumulado)
+-- Refleja: 20261109120000_inicial.sql + 20261202120000_notas_privadas.sql
+-- (nota_autorizacion se movió de `negocios` a `negocios_notas`, solo admin).
 -- Destino: Supabase (Postgres 15+, PostGIS en el esquema `extensions`).
 -- Ejecutar UNA vez sobre un proyecto limpio (no es idempotente a propósito:
 -- es la migración base; los cambios posteriores van en migraciones nuevas
@@ -127,7 +129,8 @@ create table public.negocios (
   estado                public.estado_negocio not null default 'pendiente',
   autorizado_por_dueno  boolean not null default false,
   fecha_autorizacion    timestamptz,
-  nota_autorizacion     text check (char_length(nota_autorizacion) <= 300), -- interno: cómo/quién autorizó
+  -- La nota interna de autorización vive en `negocios_notas` (solo admin), NO aquí:
+  -- todo lo que esté en esta tabla lo puede leer anon (RLS filtra renglones, no columnas).
 
   creado_en             timestamptz not null default now(),
   actualizado_en        timestamptz not null default now(),
@@ -146,6 +149,21 @@ create index negocios_visibles_idx  on public.negocios (id)
 
 create trigger negocios_actualizado_en
   before update on public.negocios
+  for each row execute function public.tocar_actualizado_en();
+
+-- 5.1 Notas privadas del negocio (migración 20261202120000_notas_privadas.sql)
+-- 1 a 1 con negocios (PK = FK). Solo admin lee/escribe; anon no tiene ningún grant.
+-- Regla: cualquier dato interno o personal de un negocio va aquí, nunca en `negocios`.
+create table public.negocios_notas (
+  negocio_id         uuid primary key references public.negocios (id) on delete cascade,
+  nota_autorizacion  text not null check (char_length(nota_autorizacion) between 1 and 300), -- interno: cómo/quién autorizó
+  actualizado_en     timestamptz not null default now()
+);
+comment on table public.negocios_notas is
+  'Datos internos del negocio (solo admin). 1 a 1 con negocios: PK = FK.';
+
+create trigger negocios_notas_actualizado_en
+  before update on public.negocios_notas
   for each row execute function public.tocar_actualizado_en();
 
 -- -----------------------------------------------------------------------------
@@ -426,6 +444,7 @@ $$;
 --   horario visible  ⇔ negocio visible
 --   ruta visible     ⇔ publicada
 --   parada visible   ⇔ ruta publicada AND negocio visible
+--   negocios_notas   ⇔ NUNCA público (solo admin; anon sin grants)
 -- Admin (perfiles.es_admin) puede todo en todas las tablas.
 -- `(select public.es_admin())` y `(select auth.uid())` van envueltos en select
 -- para que Postgres los evalúe una sola vez por consulta.
@@ -433,7 +452,8 @@ $$;
 alter table public.perfiles      enable row level security;
 alter table public.categorias    enable row level security;
 alter table public.negocios      enable row level security;
-alter table public.horarios      enable row level security;
+alter table public.negocios_notas enable row level security;
+alter table public.horarios     enable row level security;
 alter table public.fotos         enable row level security;
 alter table public.resenas       enable row level security;
 alter table public.rutas         enable row level security;
@@ -463,6 +483,11 @@ create policy negocios_lectura_publica on public.negocios
   for select to anon, authenticated
   using (estado = 'publicado' and autorizado_por_dueno = true);
 create policy negocios_admin on public.negocios
+  for all to authenticated
+  using ((select public.es_admin())) with check ((select public.es_admin()));
+
+-- negocios_notas (solo admin; sin política para anon) -----------------------
+create policy negocios_notas_admin on public.negocios_notas
   for all to authenticated
   using ((select public.es_admin())) with check ((select public.es_admin()));
 
@@ -598,6 +623,11 @@ grant insert, update, delete on public.categorias, public.negocios, public.horar
 grant select on public.perfiles, public.sugerencias to authenticated;
 grant update, delete on public.perfiles to authenticated;   -- solo admin vía RLS
 grant insert on public.sugerencias to anon;
+
+-- negocios_notas: Supabase da privilegios por defecto en tablas nuevas; se
+-- quitan todos y anon se queda SIN NADA. authenticated pasa, pero RLS = solo admin.
+revoke all on public.negocios_notas from public, anon, authenticated;
+grant select, insert, update, delete on public.negocios_notas to authenticated;
 
 grant usage on all sequences in schema public to authenticated;
 

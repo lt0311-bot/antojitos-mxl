@@ -229,6 +229,49 @@ function Sugerencias({ alCambiar }: { alCambiar: () => void }) {
 }
 
 // ---------------------------------------------------------------- Negocios
+/** Para el recorrido de campo: da las coordenadas del GPS del celular, listas para copiar. */
+function MiUbicacion() {
+  const [estado, setEstado] = useState<{ texto?: string; error?: string; copiado?: boolean; buscando?: boolean }>({});
+  function buscar() {
+    if (!('geolocation' in navigator)) return setEstado({ error: 'Tu navegador no da la ubicación.' });
+    setEstado({ buscando: true });
+    navigator.geolocation.getCurrentPosition(
+      (p) =>
+        setEstado({
+          texto: `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`
+            + (p.coords.accuracy > 30 ? ` (precisión ±${Math.round(p.coords.accuracy)} m: acércate o sal a cielo abierto)` : ''),
+        }),
+      () => setEstado({ error: 'No pudimos leer tu ubicación. Revisa que el sitio tenga permiso de ubicación.' }),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    );
+  }
+  async function copiar() {
+    if (!estado.texto) return;
+    try {
+      await navigator.clipboard.writeText(estado.texto.split(' (')[0]);
+      setEstado((e) => ({ ...e, copiado: true }));
+    } catch {
+      /* si no deja copiar, el texto sigue visible para copiarlo a mano */
+    }
+  }
+  return (
+    <div className="rounded-lg border-2 border-dashed border-tinta bg-white p-3">
+      <button className={`${boton} bg-chile text-white`} onClick={buscar} disabled={estado.buscando}>
+        📍 Mi ubicación
+      </button>
+      <span className="ml-2 text-base text-stone-700">para anotar dónde está un puesto</span>
+      {estado.buscando && <p className="mt-2 text-lg">Buscando señal de GPS…</p>}
+      {estado.error && <p role="alert" className="mt-2 text-lg font-semibold text-chile">{estado.error}</p>}
+      {estado.texto && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-lg" aria-live="polite">
+          <strong className="select-all">{estado.texto}</strong>
+          <button className={btnNo} onClick={copiar}>{estado.copiado ? '¡Copiado!' : 'Copiar'}</button>
+        </p>
+      )}
+    </div>
+  );
+}
+
 const ESTADO_NEGOCIO = {
   pendiente: { texto: 'Pendiente', clase: 'bg-amber-100' },
   publicado: { texto: 'Publicado', clase: 'bg-green-100' },
@@ -252,7 +295,7 @@ function NegocioCard({ n, ocupado, correr }: { n: NegocioFila; ocupado: boolean;
         {n.categoria.nombre}
         {n.colonia && ` · ${n.colonia}`} · {n.autorizado_por_dueno ? `Autorizado${n.fecha_autorizacion ? ` ${fecha(n.fecha_autorizacion)}` : ''}` : 'Sin autorización del dueño'}
       </p>
-      {n.nota_autorizacion && <p className="text-base text-stone-700">Nota: {n.nota_autorizacion}</p>}
+      {n.notas && <p className="text-base text-stone-700">Nota interna: {n.notas.nota_autorizacion}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {n.estado === 'publicado' && (
@@ -313,8 +356,9 @@ function Negocios({ alCambiar }: { alCambiar: () => void }) {
   const lista = datos && [...datos].sort((a, b) => orden[a.estado] - orden[b.estado]);
   return (
     <div className="space-y-3">
+      <MiUbicacion />
       <p className="text-base text-stone-700">
-        Para dar de alta negocios usa la plantilla CSV (ver <code>supabase/README.md</code>, paso 7).
+        Para dar de alta negocios sigue la guía de campo (<code>docs/guia-campo.md</code>).
       </p>
       <ErrorAccion error={errAccion} />
       <Estado error={error} cargando={!datos} vacio={datos?.length === 0} textoVacio="Aún no hay negocios." />

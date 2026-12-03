@@ -4,9 +4,29 @@
     {
       "name": "antojitos-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000,
-      "env": { "NODE_OPTIONS": "--use-system-ca" }
+      "env": {
+        "NODE_OPTIONS": "--use-system-ca"
+      }
+    },
+    {
+      "name": "antojitos-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "-p",
+        "3001"
+      ],
+      "port": 3001,
+      "env": {
+        "NODE_OPTIONS": "--use-system-ca"
+      }
     }
   ]
 }

@@ -1,6 +1,7 @@
 -- =============================================================================
 -- Antojitos MXL — Datos de DEMOSTRACIÓN (todo es ficticio)
--- Requiere haber corrido antes la migración (ahí ya van las categorías).
+-- Requiere haber corrido antes las migraciones 20261109120000_inicial.sql
+-- (ahí ya van las categorías) y 20261202120000_notas_privadas.sql.
 -- Se puede correr varias veces: borra y vuelve a crear solo los registros demo
 -- (slugs que empiezan con 'demo-' y la ruta 'ruta-de-la-asada').
 -- Para quitar los datos demo antes del lanzamiento:
@@ -16,10 +17,10 @@ delete from public.negocios where slug like 'demo-%';
 insert into public.negocios
   (slug, nombre, descripcion, categoria_id, lat, lng, ubicacion_aproximada, referencia,
    colonia, rango_precio, acepta_tarjeta, estado, autorizado_por_dueno,
-   fecha_autorizacion, nota_autorizacion)
+   fecha_autorizacion)
 select v.slug, v.nombre, v.descripcion, c.id, v.lat, v.lng, v.aprox, v.referencia,
        v.colonia, v.precio, v.tarjeta, 'publicado', true,
-       now(), 'DEMO ficticio: negocio inventado para pruebas'
+       now()
 from (values
   ('demo-asadero-ejemplo',      'Demo – Asadero Ejemplo',
    'Negocio de demostración (ficticio). Carne asada al carbón.',
@@ -41,6 +42,12 @@ from (values
    'hot-dogs', 32.6450::float8, -115.4900::float8, true,  'Dato ficticio de demostración', 'Nueva', 1::smallint, false)
 ) as v(slug, nombre, descripcion, cat, lat, lng, aprox, referencia, colonia, precio, tarjeta)
 join public.categorias c on c.slug = v.cat;
+
+-- Nota interna de autorización (tabla privada, solo admin)
+insert into public.negocios_notas (negocio_id, nota_autorizacion)
+select n.id, 'DEMO ficticio: negocio inventado para pruebas'
+from public.negocios n
+where n.slug like 'demo-%';
 
 -- Horarios (dia: 0 = domingo … 6 = sábado)
 insert into public.horarios (negocio_id, dia, abre, cierra)

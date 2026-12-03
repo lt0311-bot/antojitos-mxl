@@ -1,2 +1,2 @@
-nombre,categoria,lat,lng,colonia,horario,dias,precio_rango,whatsapp,facebook,acepta_tarjeta,permiso_fotos,notas,autorizado
-"Demo – Puesto Ficticio de Ejemplo",asada,32.6500,-115.4600,Centro,20:00-02:00,"vie,sab",2,526860000000,https://www.facebook.com/ejemplo.ficticio,no,si,"Fila de ejemplo FICTICIA: borrar antes de usar. Autorizó de palabra (ejemplo).",no
+nombre,categoria,lat,lng,colonia,referencia,horario,dias,precio_rango,whatsapp,facebook,acepta_tarjeta,permiso_fotos,notas,autorizado
+"Demo – Puesto Ficticio de Ejemplo",asada,32.6500,-115.4600,Centro,"Frente a la plaza (ejemplo)",20:00-02:00,"vie,sab",2,526860000000,https://www.facebook.com/ejemplo.ficticio,no,si,"Fila de ejemplo FICTICIA: borrar antes de usar. Autorizó de palabra (ejemplo).",no

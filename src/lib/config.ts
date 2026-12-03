@@ -1,4 +1,3 @@
-// TODO: confirmar la URL real de Fiestalogía antes de publicar.
 export const FIESTALOGIA_URL = 'https://fiestalogia.com';
 
 export const MEXICALI_CENTRO = { lat: 32.6245, lng: -115.4523 };

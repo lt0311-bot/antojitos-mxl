@@ -221,8 +221,15 @@ export interface NegocioAdmin extends Omit<NegocioDetalle,
   estado: EstadoNegocio;
   autorizado_por_dueno: boolean;
   fecha_autorizacion: string | null;
-  nota_autorizacion: string | null;
   creado_en: string;
+  // Tabla aparte `negocios_notas` (solo admin; anon NO puede leerla). Relación 1-1:
+  // el embed devuelve objeto o null (null = sin nota). Ver D1/D2.
+  notas: { nota_autorizacion: string } | null;
+}
+// Lo que se escribe en negocios_notas (D2):
+export interface NegocioNota {
+  negocio_id: string;
+  nota_autorizacion: string;   // 1–300, ya recortada (trim)
 }
 export interface FotoPendiente {
   id: string;
@@ -401,13 +408,30 @@ await supabase.from('resenas').delete().eq('id', resenaId);
 **D1. Negocios (todos los estados)**
 ```ts
 supabase.from('negocios')
-  .select('*, categoria:categorias ( slug, nombre, emoji )')
+  .select('*, categoria:categorias ( slug, nombre, emoji ), notas:negocios_notas ( nota_autorizacion )')
   .order('creado_en', { ascending: false });
+// n.notas?.nota_autorizacion ?? null  (objeto o null: relación 1-1 por PK = FK)
 ```
+Ojo: el embed `negocios_notas` SOLO funciona con sesión admin. Con anon falla por permisos:
+nunca lo pongan en consultas públicas (P1–P7).
+
 **D2. Crear / editar negocio** — `insert(obj)` / `update(obj).eq('id', id)` con campos de
-`NegocioAdmin` (sin `id`, `ubicacion`, `creado_en`, `actualizado_en`). Para publicar:
+`NegocioAdmin` (sin `id`, `ubicacion`, `creado_en`, `actualizado_en`, `categoria` ni `notas`). Para publicar:
 `{ autorizado_por_dueno: true, fecha_autorizacion: new Date().toISOString(), estado: 'publicado' }`
 (la BD rechaza `publicado` sin autorización).
+
+La nota de autorización se guarda aparte, después de tener el `id` del negocio:
+```ts
+const nota = notaAutorizacion?.trim();
+if (nota) {
+  await supabase.from('negocios_notas')
+    .upsert({ negocio_id: id, nota_autorizacion: nota } satisfies NegocioNota,
+            { onConflict: 'negocio_id' });
+} else {
+  await supabase.from('negocios_notas').delete().eq('negocio_id', id);  // borrar la nota
+}
+```
+(La BD exige 1–300 caracteres; cadena vacía = borrar, no upsert.)
 
 **D3. Reemplazar horarios de un negocio**
 ```ts

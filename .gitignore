@@ -14,3 +14,6 @@ next-env.d.ts
 # Datos reales de negocios (WhatsApp de duenos): nunca al repo publico
 data/negocios.csv
 data/negocios.sql
+# Notas y fotos de campo (datos personales de duenos): solo en tu compu
+data/crudo/*
+!data/crudo/LEEME.md

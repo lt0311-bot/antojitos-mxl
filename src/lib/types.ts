@@ -179,9 +179,10 @@ export interface NegocioFila {
   estado: EstadoNegocio;
   autorizado_por_dueno: boolean;
   fecha_autorizacion: string | null;
-  nota_autorizacion: string | null;
   creado_en: string;
   categoria: Pick<Categoria, 'slug' | 'nombre' | 'emoji'>;
+  /** Tabla privada negocios_notas (solo admin). null si no hay nota. */
+  notas: { nota_autorizacion: string } | null;
 }
 
 export interface ResumenAdmin {
